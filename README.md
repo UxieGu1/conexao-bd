@@ -1,91 +1,103 @@
-# CRUD no Jupyter Notebook: passo-a-passo
+# CRUD com Python, PostgreSQL e Panel
 
-Repositório: https://github.com/liviaalmada/conexao-bd.git
+Este repositório contém exemplos de interfaces CRUD para os projetos da disciplina de Fundamentos de Bancos de Dados. Os notebooks e os arquivos de configuração do PostgreSQL ficam na pasta `python/`.
 
-Tutorial em vídeo: https://youtu.be/uGx9DCFFHu0
+## Pré-requisitos
 
-A função deste tutorial é guiá-lo na utilização de uma ferramenta CRUD pré preparada para o trabalho da disciplina de Fundamentos de Bancos de Dados.
+- Python 3 e `pip`
+- Um serviço PostgreSQL: instalado localmente, acessível pela rede ou iniciado com Docker Compose
+- Docker e Docker Compose **somente se for usar a opção de banco em contêiner**
 
-Note que os exemplos de SQL e BD utilizados são simples e servem para fins de tutorial. Você deve modificar o código de forma que funcione com o seu próprio Banco de Dados.
+## Preparar o ambiente Python
 
-# Pré-requisitos
-
-1. Python
-2. Jupyter Notebook
-3. ipykernel (caso deseje executar os códigos no VS Code)
-4. Ter um Banco de Dados definido e executando no Postgres 
-
-# Passo-a-passo
-
-1. Acesse [https://github.com/liviaalmada/conexao-bd.git](https://github.com/liviaalmada/conexao-bd.git) e faça um fork do repositório no seu próprio GitHub
-2. Use git e faça um clone local na sua máquina do repositório que você acabou de adicionar ao seu próprio GitHub
-3. Abra o repositório em algum editor de código (Usarei VS Code)
-4. Acesse a pasta “python”
-5. Execute no terminal:
-    
-    Se estiver usando Linux / MacOS ou WSL:
-    
-    ```bash
-    python3 -m venv venv
-    source venv/bin/activate
-    ```
-    
-    Se estiver usando Windows:
-    
-    ```markdown
-    python -m venv venv
-    venv\Scripts\activate
-    ```
-    
-6. Verifique se o conteúdo do arquivo requirements.txt é:
-
-```
-txt
-pandas
-sqlalchemy
-psycopg2-binary
-panel
-python-dotenv
-```
-
-1. Execute
+No terminal, entre na pasta `python`:
 
 ```bash
-pip install -r requirements.txt
+cd python
 ```
 
-## Conectando com o BD
+Crie e ative um ambiente virtual:
 
-1. Crie um arquivo .env
-    1. Insira as credenciais do seu BD
-        
-        DB_HOST=localhost 
-        DB_NAME=fbd-conexao (nome do seu Banco)
-        DB_USER=postgres
-        DB_PASS=root (senha para acessar o Banco)
-        
-    2. Garanta que o “.env” esteja no arquivo **.gitignore**, para que seus dados e sua senha não sejam expostos ao subir no GitHub
+```bash
+# Linux, macOS ou WSL
+python3 -m venv .venv
+source .venv/bin/activate
+```
 
-<aside>
-🔎
+No Windows (PowerShell):
 
-Estre trecho é responsável por usar as variáveis de ambiente que foram definidas e realizar a conexão direta com o BD
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Instale as dependências listadas no arquivo `requirements.txt`:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Crie `python/.env` com os dados do banco que os notebooks devem acessar:
+
+```dotenv
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=fbd-conexao
+DB_USER=postgres
+DB_PASS=troque-por-uma-senha
+```
+
+`DB_PORT` pode ser omitido para a conexão padrão do PostgreSQL (5432). O `.gitignore` de `python/` já ignora `.env`; não publique suas credenciais.
+
+## Configurar e iniciar o PostgreSQL
+
+Os notebooks precisam de um banco PostgreSQL disponível, mas não exigem que ele seja executado no Docker. Escolha uma das opções abaixo.
+
+### Opção A: usar PostgreSQL instalado ou já disponível
+
+Crie um banco de dados e aplique o esquema e os dados de exemplo:
+
+```bash
+psql -U postgres -d fbd-conexao -f init.sql
+```
+
+O banco `fbd-conexao` precisa existir antes de executar o comando. Se preferir aplicar os scripts separados, use `sql/01_create_estruturas.sql` e depois `sql/02_seed_povoamento.sql`.
+
+### Opção B: iniciar o PostgreSQL com Docker Compose
+
+Com Docker e o plugin Docker Compose instalados, inicie o banco usando o `.env` criado acima. Execute o comando dentro da pasta `python`:
+
+```bash
+docker compose up -d
+```
+
+O Compose inicia **apenas o PostgreSQL**; o Python/Panel continua sendo executado na sua máquina. Na primeira inicialização do volume, `init.sql` cria e popula as tabelas automaticamente. Para parar o contêiner sem apagar os dados, execute `docker compose down`.
+
+## Executar uma interface CRUD
+
+Com o PostgreSQL em execução, ainda na pasta `python` e com o ambiente virtual ativado, inicie o notebook desejado. Por exemplo:
+
+```bash
+panel serve CRUD-guilherme_obras.ipynb --autoreload --show
+```
+
+Outros notebooks disponíveis incluem `CRUD-victor_secretarias.ipynb` e `CRUD-yuri_licitacoes.ipynb`. Use `Ctrl+C` no terminal para encerrar o servidor Panel. Para abrir e executar notebooks interativamente, use Jupyter Notebook/JupyterLab ou o suporte a notebooks do VS Code.
+
+## Tutorial em vídeo
+
+[Assista ao tutorial](https://youtu.be/uGx9DCFFHu0).
+
+Os exemplos de SQL e banco são didáticos. Adapte os notebooks e o esquema às tabelas do seu próprio banco de dados.
+
+## Como o notebook se conecta ao banco
 
 ![estabelencendo conexão com psycopg2](assets/con.png)
 
-estabelencendo conexão com psycopg2
+Estabelecendo a conexão com psycopg2.
 
-![criando uma engine com sqlalchemy ](assets/cnx.png)
+![criando uma engine com sqlalchemy](assets/cnx.png)
 
-criando uma engine com sqlalchemy 
-
-</aside>
-
-## Executando
-
-```bash
-panel serve CRUD-(nome).ipynb --autoreload --show
-```
+Criando uma engine com SQLAlchemy.
 
 # Personalizando o seu código
 
